@@ -1,0 +1,1347 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bomba de Petróleo - Física Mecánica</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #0a0a0a;
+    --dark: #111418;
+    --panel: #161b22;
+    --border: #2a3040;
+    --orange: #ff6b00;
+    --amber: #ffb300;
+    --cyan: #00d4ff;
+    --green: #00ff88;
+    --red: #ff3b3b;
+    --text: #e8eaf0;
+    --muted: #8892a4;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--black);
+    color: var(--text);
+    font-family: 'Rajdhani', sans-serif;
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+  }
+
+  /* ── SLIDES ── */
+  .slide {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    padding: 0;
+    opacity: 0;
+    transition: opacity .5s ease;
+  }
+  .slide.active {
+    display: flex;
+    opacity: 1;
+  }
+
+  /* ── HEADER BAR ── */
+  .slide-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 32px;
+    border-bottom: 1px solid var(--border);
+    background: var(--dark);
+    flex-shrink: 0;
+  }
+  .slide-tag {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--orange);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+  }
+  .slide-num {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  /* ── SLIDE CONTENT ── */
+  .slide-body {
+    flex: 1;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* ── SLIDE 0: PORTADA ── */
+  #s0 {
+    background: var(--black);
+  }
+  #s0 .slide-body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .cover-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 50% 50%, #ff6b0015 0%, transparent 70%),
+      repeating-linear-gradient(0deg, transparent, transparent 39px, #1e2530 40px),
+      repeating-linear-gradient(90deg, transparent, transparent 39px, #1e2530 40px);
+  }
+  .cover-content {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    padding: 40px;
+  }
+  .cover-eyebrow {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 6px;
+    color: var(--orange);
+    margin-bottom: 20px;
+    text-transform: uppercase;
+  }
+  .cover-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(52px, 10vw, 110px);
+    line-height: .95;
+    color: var(--text);
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+  }
+  .cover-title span { color: var(--orange); }
+  .cover-subtitle {
+    font-size: 18px;
+    color: var(--muted);
+    font-weight: 600;
+    letter-spacing: 2px;
+    margin-bottom: 40px;
+  }
+  .cover-badges {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .badge {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 6px 16px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--cyan);
+    letter-spacing: 2px;
+    border-radius: 2px;
+  }
+
+  /* pump animation on cover */
+  .pump-svg {
+    position: absolute;
+    right: 5%;
+    bottom: 0;
+    width: 220px;
+    opacity: .15;
+  }
+
+  /* ── SLIDE 1: ¿Qué es? ── */
+  #s1 .slide-body {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+  }
+  .info-panel {
+    padding: 36px 40px;
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .visual-panel {
+    padding: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--panel);
+    position: relative;
+    overflow: hidden;
+  }
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 42px;
+    letter-spacing: 2px;
+    line-height: 1;
+    color: var(--text);
+  }
+  .section-title span { color: var(--orange); }
+  .accent-line {
+    width: 50px;
+    height: 3px;
+    background: var(--orange);
+    margin: 4px 0 16px;
+  }
+  .def-block {
+    background: var(--panel);
+    border-left: 3px solid var(--orange);
+    padding: 16px 20px;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--text);
+  }
+  .fact-row {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .fact-icon {
+    font-size: 20px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .fact-text strong {
+    display: block;
+    color: var(--amber);
+    font-size: 13px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 2px;
+  }
+  .fact-text p {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  /* ── PUMP DIAGRAM SVG ── */
+  .pump-diagram {
+    width: 100%;
+    max-width: 320px;
+  }
+
+  /* ── SLIDE 2: PRINCIPIOS FÍSICA ── */
+  #s2 .slide-body {
+    padding: 28px 36px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    overflow: auto;
+  }
+  .principles-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    flex: 1;
+  }
+  .principle-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--orange);
+    padding: 18px 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .principle-card:nth-child(2) { border-top-color: var(--cyan); }
+  .principle-card:nth-child(3) { border-top-color: var(--amber); }
+  .principle-card:nth-child(4) { border-top-color: var(--green); }
+  .pc-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 56px;
+    color: #ffffff08;
+    position: absolute;
+    top: -8px;
+    right: 10px;
+    line-height: 1;
+  }
+  .pc-tag {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--orange);
+    margin-bottom: 6px;
+  }
+  .principle-card:nth-child(2) .pc-tag { color: var(--cyan); }
+  .principle-card:nth-child(3) .pc-tag { color: var(--amber); }
+  .principle-card:nth-child(4) .pc-tag { color: var(--green); }
+  .pc-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+  .pc-text {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+  .formula-box {
+    background: #000;
+    border: 1px solid var(--border);
+    padding: 8px 12px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 13px;
+    color: var(--green);
+    margin-top: 10px;
+    border-radius: 2px;
+  }
+
+  /* ── SLIDE 3: CÁLCULOS ── */
+  #s3 .slide-body {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    overflow: hidden;
+  }
+  .calc-left {
+    padding: 28px 32px;
+    border-right: 1px solid var(--border);
+    overflow: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .calc-right {
+    padding: 28px 32px;
+    background: var(--panel);
+    overflow: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .calc-block {
+    background: var(--dark);
+    border: 1px solid var(--border);
+    padding: 16px 18px;
+  }
+  .calc-title {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--orange);
+    margin-bottom: 10px;
+    text-transform: uppercase;
+  }
+  .calc-formula {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 15px;
+    color: var(--cyan);
+    margin-bottom: 8px;
+  }
+  .calc-step {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.8;
+    border-left: 2px solid var(--border);
+    padding-left: 10px;
+    margin-top: 6px;
+  }
+  .calc-result {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 16px;
+    color: var(--green);
+    margin-top: 8px;
+  }
+  .params-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .params-table th {
+    text-align: left;
+    padding: 8px 10px;
+    background: #000;
+    color: var(--orange);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    border-bottom: 1px solid var(--border);
+  }
+  .params-table td {
+    padding: 7px 10px;
+    border-bottom: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .params-table td:first-child {
+    color: var(--cyan);
+    font-family: 'Share Tech Mono', monospace;
+  }
+  .params-table tr:hover td { background: #1a2030; }
+
+  /* ── SLIDE 4: DIAGRAMA CUERPO LIBRE ── */
+  #s4 .slide-body {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+  }
+  .dcl-left {
+    padding: 24px 28px;
+    border-right: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--panel);
+  }
+  .dcl-right {
+    padding: 28px 32px;
+    overflow: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .force-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .force-item {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    background: var(--panel);
+    padding: 10px 14px;
+    border-left: 3px solid var(--orange);
+  }
+  .force-item:nth-child(2) { border-left-color: var(--cyan); }
+  .force-item:nth-child(3) { border-left-color: var(--amber); }
+  .force-item:nth-child(4) { border-left-color: var(--green); }
+  .force-item:nth-child(5) { border-left-color: var(--red); }
+  .force-sym {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 18px;
+    color: var(--orange);
+    min-width: 36px;
+    text-align: center;
+  }
+  .force-item:nth-child(2) .force-sym { color: var(--cyan); }
+  .force-item:nth-child(3) .force-sym { color: var(--amber); }
+  .force-item:nth-child(4) .force-sym { color: var(--green); }
+  .force-item:nth-child(5) .force-sym { color: var(--red); }
+  .force-desc strong {
+    display: block;
+    font-size: 13px;
+    color: var(--text);
+    margin-bottom: 2px;
+  }
+  .force-desc span {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* ── SLIDE 5: ENERGÍA ── */
+  #s5 .slide-body {
+    padding: 24px 36px;
+    overflow: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .energy-flow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    flex-wrap: wrap;
+  }
+  .energy-node {
+    background: var(--panel);
+    border: 2px solid var(--border);
+    padding: 16px 20px;
+    text-align: center;
+    min-width: 130px;
+    position: relative;
+  }
+  .energy-node:nth-child(1) { border-color: var(--orange); }
+  .energy-node:nth-child(3) { border-color: var(--amber); }
+  .energy-node:nth-child(5) { border-color: var(--cyan); }
+  .energy-node:nth-child(7) { border-color: var(--green); }
+  .en-icon { font-size: 26px; margin-bottom: 6px; }
+  .en-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .en-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    letter-spacing: 1px;
+  }
+  .energy-arrow {
+    font-size: 24px;
+    color: var(--orange);
+    padding: 0 8px;
+    font-weight: bold;
+  }
+  .loss-note {
+    font-size: 11px;
+    color: var(--red);
+    font-family: 'Share Tech Mono', monospace;
+    text-align: center;
+    margin-top: 4px;
+  }
+  .efficiency-box {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 18px 24px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    text-align: center;
+  }
+  .eff-item .eff-val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px;
+    color: var(--amber);
+  }
+  .eff-item .eff-label {
+    font-size: 12px;
+    color: var(--muted);
+    font-family: 'Share Tech Mono', monospace;
+    letter-spacing: 1px;
+  }
+
+  /* ── SLIDE 6: COMPONENTES ── */
+  #s6 .slide-body {
+    padding: 24px 36px;
+    overflow: auto;
+  }
+  .components-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-top: 16px;
+  }
+  .comp-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 16px 14px;
+    text-align: center;
+    transition: border-color .2s, transform .2s;
+    cursor: default;
+  }
+  .comp-card:hover {
+    border-color: var(--orange);
+    transform: translateY(-3px);
+  }
+  .comp-icon { font-size: 28px; margin-bottom: 8px; }
+  .comp-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 16px;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+  }
+  .comp-func {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .comp-tag {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: var(--orange);
+    margin-top: 8px;
+    letter-spacing: 2px;
+  }
+
+  /* ── SLIDE 7: CONCLUSIÓN ── */
+  #s7 {
+    background: var(--black);
+  }
+  #s7 .slide-body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .concl-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 50%, #ff6b0008 0%, transparent 70%);
+  }
+  .concl-content {
+    position: relative;
+    z-index: 2;
+    max-width: 700px;
+    padding: 40px;
+    text-align: center;
+  }
+  .concl-quote {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(24px, 4vw, 42px);
+    line-height: 1.2;
+    letter-spacing: 2px;
+    color: var(--text);
+    margin-bottom: 28px;
+  }
+  .concl-quote em { color: var(--orange); font-style: normal; }
+  .concl-tags {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 28px;
+  }
+  .ctag {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 5px 14px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    border-radius: 2px;
+  }
+  .ctag.hi { color: var(--orange); border-color: var(--orange); }
+
+  /* ── NAVIGATION ── */
+  .nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: var(--dark);
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 32px;
+    z-index: 100;
+  }
+  .nav-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 24px;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: all .2s;
+    text-transform: uppercase;
+  }
+  .nav-btn:hover {
+    background: var(--orange);
+    border-color: var(--orange);
+    color: #000;
+  }
+  .nav-btn:disabled {
+    opacity: .3;
+    cursor: default;
+    pointer-events: none;
+  }
+  .nav-dots {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--border);
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .dot.active { background: var(--orange); transform: scale(1.4); }
+  .nav-title {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 2px;
+  }
+
+  /* ── PUMP JACK SVG ANIMATION ── */
+  @keyframes rock {
+    0%, 100% { transform: rotate(-12deg); }
+    50% { transform: rotate(12deg); }
+  }
+  @keyframes piston {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(18px); }
+  }
+  @keyframes liquid {
+    0% { height: 20px; }
+    50% { height: 35px; }
+    100% { height: 20px; }
+  }
+  @keyframes flow {
+    0% { stroke-dashoffset: 100; }
+    100% { stroke-dashoffset: 0; }
+  }
+
+  /* Scroll fix */
+  .slide-body::-webkit-scrollbar { width: 4px; }
+  .slide-body::-webkit-scrollbar-track { background: var(--dark); }
+  .slide-body::-webkit-scrollbar-thumb { background: var(--border); }
+
+  /* bottom padding for nav */
+  .slide { padding-bottom: 56px; }
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════
+     SLIDE 0: PORTADA
+════════════════════════════════════════ -->
+<div class="slide active" id="s0">
+  <div class="slide-header">
+    <span class="slide-tag">Física Mecánica</span>
+    <span class="slide-num">01 / 08</span>
+  </div>
+  <div class="slide-body">
+    <div class="cover-bg"></div>
+    <div class="cover-content">
+      <div class="cover-eyebrow">Presentación — Física Mecánica</div>
+      <div class="cover-title">BOMBA DE<br><span>PETRÓLEO</span></div>
+      <div class="cover-subtitle">Pump Jack · Modelo Didáctico DIY</div>
+      <div class="cover-badges">
+        <span class="badge">Mecánica de Fluidos</span>
+        <span class="badge">Principio de Palancas</span>
+      </div>
+      <div style="margin-top:32px; display:flex; flex-direction:column; gap:10px; align-items:center;">
+        <div style="font-family:'Share Tech Mono',monospace; font-size:10px; letter-spacing:4px; color:var(--muted); margin-bottom:4px;">INTEGRANTES</div>
+        <div style="display:flex; gap:14px; flex-wrap:wrap; justify-content:center;">
+          <div style="background:var(--panel); border:1px solid var(--border); padding:10px 18px; text-align:center; border-top:2px solid var(--orange);">
+            <div style="font-family:'Bebas Neue',sans-serif; font-size:16px; letter-spacing:1px; color:var(--text);">Jhonatan Rincón</div>
+            <div style="font-family:'Share Tech Mono',monospace; font-size:10px; color:var(--orange); letter-spacing:2px; margin-top:3px;">COD: 02250131022</div>
+          </div>
+          <div style="background:var(--panel); border:1px solid var(--border); padding:10px 18px; text-align:center; border-top:2px solid var(--cyan);">
+            <div style="font-family:'Bebas Neue',sans-serif; font-size:16px; letter-spacing:1px; color:var(--text);">Juan Carlos Arévalo</div>
+            <div style="font-family:'Share Tech Mono',monospace; font-size:10px; color:var(--cyan); letter-spacing:2px; margin-top:3px;">COD: 02250131009</div>
+          </div>
+          <div style="background:var(--panel); border:1px solid var(--border); padding:10px 18px; text-align:center; border-top:2px solid var(--amber);">
+            <div style="font-family:'Bebas Neue',sans-serif; font-size:16px; letter-spacing:1px; color:var(--text);">Cristian Julián Álvarez</div>
+            <div style="font-family:'Share Tech Mono',monospace; font-size:10px; color:var(--amber); letter-spacing:2px; margin-top:3px;">COD: 02250131013</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Animated pump icon -->
+    <svg class="pump-svg" viewBox="0 0 200 280" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="70" y="200" width="60" height="70" fill="#2a3040"/>
+      <rect x="90" y="120" width="20" height="80" fill="#3a4050"/>
+      <!-- beam -->
+      <g style="transform-origin:100px 120px; animation: rock 2s ease-in-out infinite;">
+        <rect x="20" y="112" width="160" height="16" rx="8" fill="#4a5565"/>
+        <circle cx="100" cy="120" r="10" fill="#ff6b00"/>
+        <!-- horse head -->
+        <path d="M20 120 Q5 100 15 80 L35 85 Q25 105 20 120Z" fill="#4a5565"/>
+      </g>
+      <line x1="100" y1="200" x2="100" y2="136" stroke="#8892a4" stroke-width="2"/>
+    </svg>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     SLIDE 1: ¿QUÉ ES?
+════════════════════════════════════════ -->
+<div class="slide" id="s1">
+  <div class="slide-header">
+    <span class="slide-tag">Introducción</span>
+    <span class="slide-num">02 / 08</span>
+  </div>
+  <div class="slide-body">
+    <div class="info-panel">
+      <div>
+        <div class="section-title">¿QUÉ <span>ES?</span></div>
+        <div class="accent-line"></div>
+      </div>
+      <div class="def-block">
+        Una <strong>bomba de varilla de succión</strong> (Pump Jack o <em>Nodding Donkey</em>) es una máquina que convierte movimiento <strong>rotacional</strong> en movimiento <strong>lineal oscilante</strong> para extraer petróleo de pozos subterráneos.
+      </div>
+      <div class="fact-row">
+        <div class="fact-icon">⚙️</div>
+        <div class="fact-text">
+          <strong>Nombre técnico</strong>
+          <p>Bomba de varilla de succión / Pump Jack / Balancín petrolero</p>
+        </div>
+      </div>
+      <div class="fact-row">
+        <div class="fact-icon">🏠</div>
+        <div class="fact-text">
+          <strong>Modelo DIY</strong>
+          <p>Réplica educativa en madera MDF con motor DC y bomba de agua miniatura</p>
+        </div>
+      </div>
+      <div class="fact-row">
+        <div class="fact-icon">🛢️</div>
+        <div class="fact-text">
+          <strong>Aplicación real</strong>
+          <p>Campos petroleros donde la presión natural del yacimiento es insuficiente</p>
+        </div>
+      </div>
+    </div>
+    <div class="visual-panel">
+      <!-- Labeled pump diagram -->
+      <svg class="pump-diagram" viewBox="0 0 280 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- base -->
+        <rect x="30" y="260" width="220" height="30" rx="4" fill="#2a3040" stroke="#4a5565" stroke-width="1.5"/>
+        <!-- tower -->
+        <rect x="115" y="120" width="50" height="140" rx="3" fill="#1e2530" stroke="#3a4555" stroke-width="1.5"/>
+        <!-- pivot point -->
+        <circle cx="140" cy="120" r="8" fill="#ff6b00"/>
+        <!-- balancin (beam) - animated -->
+        <g style="transform-origin:140px 120px; animation: rock 2s ease-in-out infinite;">
+          <rect x="40" y="113" width="200" height="14" rx="7" fill="#3a4555" stroke="#5a6575" stroke-width="1"/>
+          <!-- horse head shape -->
+          <path d="M40 120 Q20 105 28 85 L48 90 Q38 108 40 120Z" fill="#3a4555" stroke="#5a6575" stroke-width="1"/>
+          <!-- counterweight -->
+          <ellipse cx="220" cy="120" rx="24" ry="18" fill="#2a3545" stroke="#5a6575" stroke-width="1.5"/>
+          <text x="213" y="125" fill="#8892a4" font-size="8" font-family="monospace">CW</text>
+        </g>
+        <!-- piston rod - animated -->
+        <g style="animation: piston 2s ease-in-out infinite;">
+          <rect x="135" y="134" width="10" height="70" fill="#8892a4"/>
+          <!-- pump cylinder -->
+          <rect x="120" y="204" width="40" height="56" rx="4" fill="#1e2530" stroke="#ff6b00" stroke-width="2"/>
+          <text x="128" y="236" fill="#ff6b00" font-size="9" font-family="monospace">PUMP</text>
+        </g>
+        <!-- crank -->
+        <circle cx="140" cy="240" r="22" fill="none" stroke="#4a5565" stroke-width="2"/>
+        <line x1="140" y1="240" x2="158" y2="222" stroke="#ff6b00" stroke-width="3"/>
+        <!-- motor -->
+        <rect x="155" y="250" width="40" height="28" rx="3" fill="#1e2530" stroke="#00d4ff" stroke-width="1.5"/>
+        <text x="163" y="269" fill="#00d4ff" font-size="9" font-family="monospace">MOTOR</text>
+        <!-- labels -->
+        <text x="5" y="100" fill="#ffb300" font-size="9" font-family="monospace">BALANCÍN</text>
+        <text x="5" y="115" fill="#ffb300" font-size="9" font-family="monospace">→</text>
+        <text x="215" y="100" fill="#8892a4" font-size="9" font-family="monospace">CONTRA-</text>
+        <text x="215" y="112" fill="#8892a4" font-size="9" font-family="monospace">PESO</text>
+        <text x="5" y="160" fill="#00ff88" font-size="9" font-family="monospace">PIVOTE</text>
+        <text x="5" y="230" fill="#ff6b00" font-size="9" font-family="monospace">PISTÓN</text>
+        <text x="5" y="268" fill="#00d4ff" font-size="9" font-family="monospace">BASE</text>
+      </svg>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     SLIDE 2: PRINCIPIOS DE FÍSICA
+════════════════════════════════════════ -->
+<div class="slide" id="s2">
+  <div class="slide-header">
+    <span class="slide-tag">Fundamentos</span>
+    <span class="slide-num">03 / 08</span>
+  </div>
+  <div class="slide-body">
+    <div style="padding: 20px 36px 10px;">
+      <div class="section-title">PRINCIPIOS DE <span>FÍSICA</span></div>
+      <div class="accent-line"></div>
+    </div>
+    <div style="padding: 0 36px 16px; flex:1; display:grid; grid-template-columns:1fr 1fr; gap:20px;">
+      <div class="principle-card" style="padding:28px 28px;">
+        <div class="pc-num">01</div>
+        <div class="pc-tag">Mecánica de Fluidos</div>
+        <div class="pc-title" style="font-size:28px;">Succión Hidráulica</div>
+        <div class="pc-text" style="font-size:14px; margin-top:10px;">Al subir el pistón se genera una <strong style="color:var(--text)">presión negativa</strong> (vacío parcial) dentro del cilindro. Esta diferencia de presión hace que el fluido ascienda desde el depósito hacia la bomba. Una <strong style="color:var(--text)">válvula check</strong> cierra el paso al bajar el pistón para evitar el retroceso del líquido.</div>
+        <div class="formula-box" style="margin-top:16px; font-size:14px; line-height:2;">
+          ΔP = ρ · g · h<br>
+          P₁ + ½ρv₁² = P₂ + ½ρv₂²<br>
+          Q = A · v_pistón
+        </div>
+        <div style="margin-top:14px; font-size:13px; color:var(--muted); line-height:1.7;">
+          ρ = densidad del fluido (kg/m³)<br>
+          g = gravedad (9.8 m/s²)<br>
+          h = altura de bombeo (m)<br>
+          Q = caudal (m³/s)
+        </div>
+      </div>
+      <div class="principle-card" style="border-top-color:var(--cyan); padding:28px 28px;">
+        <div class="pc-num">02</div>
+        <div class="pc-tag" style="color:var(--cyan);">Principio de Palancas</div>
+        <div class="pc-title" style="font-size:28px;">Palanca Clase 1</div>
+        <div class="pc-text" style="font-size:14px; margin-top:10px;">El <strong style="color:var(--text)">balancín</strong> de la bomba actúa como una palanca de primer género: el <strong style="color:var(--text)">punto de apoyo (pivote)</strong> se ubica en el centro, con la fuerza motriz en un extremo y la resistencia (pistón) en el otro. Permite transmitir y ajustar la fuerza mecánica según la proporción de brazos.</div>
+        <div class="formula-box" style="margin-top:16px; font-size:14px; line-height:2; color:#00d4ff;">
+          F₁ · d₁ = F₂ · d₂<br>
+          τ = F · d (Torque)<br>
+          VR = d₁ / d₂
+        </div>
+        <div style="margin-top:14px; font-size:13px; color:var(--muted); line-height:1.7;">
+          F₁ = fuerza del motor (N)<br>
+          F₂ = fuerza en el pistón (N)<br>
+          d₁, d₂ = brazos de la palanca (m)<br>
+          VR = ventaja mecánica
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     SLIDE 3: CÁLCULOS MATEMÁTICOS
+════════════════════════════════════════ -->
+<div class="slide" id="s3">
+  <div class="slide-header">
+    <span class="slide-tag">Cálculos</span>
+    <span class="slide-num">04 / 08</span>
+  </div>
+  <div class="slide-body">
+    <div class="calc-left">
+      <div>
+        <div class="section-title">CÁLCULOS <span>MATEMÁTICOS</span></div>
+        <div class="accent-line"></div>
+      </div>
+
+      <div class="calc-block">
+        <div class="calc-title">⚙️ Velocidad Angular del Motor</div>
+        <div class="calc-formula">ω = 2π · n / 60</div>
+        <div class="calc-step">
+          n = 60 RPM (motor DC pequeño)<br>
+          ω = 2π × 60 / 60<br>
+          <strong>ω = 2π rad/s ≈ 6.28 rad/s</strong>
+        </div>
+        <div class="calc-result">→ ω = 6.28 rad/s</div>
+      </div>
+
+      <div class="calc-block">
+        <div class="calc-title">📐 Desplazamiento del Pistón</div>
+        <div class="calc-formula">x(t) = r · cos(ωt)</div>
+        <div class="calc-step">
+          r = 0.03 m (radio de manivela)<br>
+          Amplitud máxima = 2r = 6 cm<br>
+          x(t) = 0.03 · cos(6.28t)
+        </div>
+        <div class="calc-result">→ Carrera = 6 cm</div>
+      </div>
+
+      <div class="calc-block">
+        <div class="calc-title">💧 Caudal de la Bomba</div>
+        <div class="calc-formula">Q = A · v_pistón</div>
+        <div class="calc-step">
+          A = π·r²_cil = π·(0.01)² ≈ 3.14×10⁻⁴ m²<br>
+          v_máx = r·ω = 0.03 × 6.28 ≈ 0.188 m/s<br>
+          Q ≈ 5.9×10⁻⁵ m³/s
+        </div>
+        <div class="calc-result">→ Q ≈ 3.56 L/min</div>
+      </div>
+    </div>
+
+    <div class="calc-right">
+      <div style="font-family:'Bebas Neue',sans-serif; font-size:22px; letter-spacing:1px; color:var(--muted);">PARÁMETROS DEL MODELO</div>
+      <table class="params-table">
+        <tr><th>Símbolo</th><th>Variable</th><th>Valor</th></tr>
+        <tr><td>n</td><td>Velocidad motor</td><td>60 RPM</td></tr>
+        <tr><td>r</td><td>Radio manivela</td><td>3 cm</td></tr>
+        <tr><td>ω</td><td>Vel. angular</td><td>6.28 rad/s</td></tr>
+        <tr><td>L₁</td><td>Brazo corto palanca</td><td>15 cm</td></tr>
+        <tr><td>L₂</td><td>Brazo largo palanca</td><td>25 cm</td></tr>
+        <tr><td>η</td><td>Eficiencia estimada</td><td>~65%</td></tr>
+        <tr><td>ρ</td><td>Densidad fluido</td><td>1000 kg/m³</td></tr>
+        <tr><td>h</td><td>Altura de bombeo</td><td>0.25 m</td></tr>
+      </table>
+
+      <div class="calc-block">
+        <div class="calc-title">⚖️ Ley de la Palanca</div>
+        <div class="calc-formula">F₁ · L₁ = F₂ · L₂</div>
+        <div class="calc-step">
+          F_motor × 0.15 = F_pistón × 0.25<br>
+          Si F_motor = 2 N:<br>
+          F_pistón = (2 × 0.15) / 0.25
+        </div>
+        <div class="calc-result">→ F_pistón = 1.2 N</div>
+      </div>
+
+      <div class="calc-block">
+        <div class="calc-title">💡 Potencia Hidráulica</div>
+        <div class="calc-formula">P = ρ · g · h · Q</div>
+        <div class="calc-step">
+          P = 1000 × 9.8 × 0.25 × 5.9×10⁻⁵<br>
+        </div>
+        <div class="calc-result">→ P ≈ 0.145 W</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     SLIDE 4: DIAGRAMA CUERPO LIBRE
+════════════════════════════════════════ -->
+<div class="slide" id="s4">
+  <div class="slide-header">
+    <span class="slide-tag">Análisis de Fuerzas</span>
+    <span class="slide-num">05 / 08</span>
+  </div>
+  <div class="slide-body">
+    <div class="dcl-left">
+      <!-- Free Body Diagram SVG -->
+      <svg viewBox="0 0 300 360" width="280" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Grid background -->
+        <defs>
+          <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+            <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#1e2530" stroke-width="0.5"/>
+          </pattern>
+        </defs>
+        <rect width="300" height="360" fill="url(#grid)"/>
+
+        <!-- BASE / GROUND -->
+        <rect x="60" y="290" width="180" height="14" fill="#2a3040" stroke="#4a5565" stroke-width="1"/>
+        <line x1="60" y1="304" x2="240" y2="304" stroke="#4a5565" stroke-width="2"/>
+        <!-- hatch lines for ground -->
+        <line x1="65" y1="310" x2="75" y2="320" stroke="#4a5565" stroke-width="1"/>
+        <line x1="85" y1="310" x2="95" y2="320" stroke="#4a5565" stroke-width="1"/>
+        <line x1="105" y1="310" x2="115" y2="320" stroke="#4a5565" stroke-width="1"/>
+        <line x1="125" y1="310" x2="135" y2="320" stroke="#4a5565" stroke-width="1"/>
+        <line x1="145" y1="310" x2="155" y2="320" stroke="#4a5565" stroke-width="1"/>
+        <line x1="165" y1="310" x2="175" y2="320" stroke="#4a5565" stroke-width="1"/>
+        <line x1="185" y1="310" x2="195" y2="320" stroke="#4a5565" stroke-width="1"/>
+        <line x1="205" y1="310" x2="215" y2="320" stroke="#4a5565" stroke-width="1"/>
+
+        <!-- TOWER (column) -->
+        <rect x="130" y="150" width="40" height="140" fill="#1e2530" stroke="#3a4555" stroke-width="1.5"/>
+
+        <!-- PIVOT -->
+        <circle cx="150" cy="150" r="10" fill="#ff6b00" stroke="#ff8c33" stroke-width="2"/>
+        <text x="163" y="155" fill="#ff6b00" font-size="10" font-family="monospace">PIVOTE</text>
+
+        <!-- BEAM (balancín) -->
+        <rect x="60" y="143" width="180" height="14" rx="7" fill="#3a4555" stroke="#5a6575" stroke-width="1.5"/>
+
+        <!-- FORCE: Motor torque (right side going down) -->
+        <line x1="220" y1="150" x2="220" y2="200" stroke="#ff6b00" stroke-width="2.5" marker-end="url(#arrowO)"/>
+        <text x="226" y="180" fill="#ff6b00" font-size="10" font-family="monospace">F_motor</text>
+        <text x="226" y="193" fill="#ff6b00" font-size="9" font-family="monospace">↓ 2N</text>
+
+        <!-- FORCE: Load on piston (left side going up) -->
+        <line x1="80" y1="200" x2="80" y2="150" stroke="#00d4ff" stroke-width="2.5" marker-end="url(#arrowC)"/>
+        <text x="20" y="185" fill="#00d4ff" font-size="10" font-family="monospace">F_pistón</text>
+        <text x="28" y="198" fill="#00d4ff" font-size="9" font-family="monospace">↑ 1.2N</text>
+
+        <!-- FORCE: Weight beam -->
+        <line x1="150" y1="150" x2="150" y2="230" stroke="#ffb300" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#arrowA)"/>
+        <text x="155" y="200" fill="#ffb300" font-size="10" font-family="monospace">W_bal</text>
+
+        <!-- REACTION at pivot -->
+        <line x1="150" y1="150" x2="150" y2="80" stroke="#00ff88" stroke-width="2.5" marker-end="url(#arrowG)"/>
+        <text x="155" y="100" fill="#00ff88" font-size="10" font-family="monospace">N_reac</text>
+
+        <!-- Dimension: d1 -->
+        <line x1="80" y1="135" x2="150" y2="135" stroke="#8892a4" stroke-width="1" stroke-dasharray="3,2"/>
+        <text x="100" y="130" fill="#8892a4" font-size="9" font-family="monospace">d₁=15cm</text>
+
+        <!-- Dimension: d2 -->
+        <line x1="150" y1="135" x2="220" y2="135" stroke="#8892a4" stroke-width="1" stroke-dasharray="3,2"/>
+        <text x="165" y="130" fill="#8892a4" font-size="9" font-family="monospace">d₂=25cm</text>
+
+        <!-- Piston rod -->
+        <rect x="145" y="157" width="10" height="60" fill="#5a6575"/>
+        <rect x="130" y="217" width="40" height="40" rx="3" fill="#1e2530" stroke="#ff6b00" stroke-width="1.5"/>
+
+        <!-- Fluid pressure arrow -->
+        <line x1="150" y1="257" x2="150" y2="290" stroke="#ff3b3b" stroke-width="2" stroke-dasharray="4,2" marker-end="url(#arrowR)"/>
+        <text x="158" y="278" fill="#ff3b3b" font-size="9" font-family="monospace">P_fluido</text>
+
+        <!-- Arrow markers -->
+        <defs>
+          <marker id="arrowO" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L8,3 z" fill="#ff6b00"/>
+          </marker>
+          <marker id="arrowC" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L8,3 z" fill="#00d4ff"/>
+          </marker>
+          <marker id="arrowA" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L8,3 z" fill="#ffb300"/>
+          </marker>
+          <marker id="arrowG" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L8,3 z" fill="#00ff88"/>
+          </marker>
+          <marker id="arrowR" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L8,3 z" fill="#ff3b3b"/>
+          </marker>
+        </defs>
+      </svg>
+    </div>
+
+    <div class="dcl-right">
+      <div>
+        <div class="section-title">DIAGRAMA <span>CUERPO LIBRE</span></div>
+        <div class="accent-line"></div>
+      </div>
+      <div class="force-list">
+        <div class="force-item">
+          <div class="force-sym">F₁</div>
+          <div class="force-desc">
+            <strong>Fuerza del Motor (F_motor)</strong>
+            <span>Fuerza aplicada por la biela-manivela sobre el extremo del balancín. Dirección: vertical descendente. F = 2 N</span>
+          </div>
+        </div>
+        <div class="force-item">
+          <div class="force-sym">F₂</div>
+          <div class="force-desc">
+            <strong>Fuerza en el Pistón (F_pistón)</strong>
+            <span>Fuerza transmitida al extremo opuesto del balancín. Dirección: vertical ascendente. F = 1.2 N</span>
+          </div>
+        </div>
+        <div class="force-item">
+          <div class="force-sym">W</div>
+          <div class="force-desc">
+            <strong>Peso del Balancín (W_bal)</strong>
+            <span>Fuerza gravitacional sobre la viga. Actúa en el centro de masa. Dirección: descendente.</span>
+          </div>
+        </div>
+        <div class="force-item">
+          <div class="force-sym">N</div>
+          <div class="force-desc">
+            <strong>Reacción en el Pivote (N_reac)</strong>
+            <span>Fuerza de reacción del eje de soporte. Contrarresta todas las fuerzas verticales. Dirección: ascendente.</span>
+          </div>
+        </div>
+        <div class="force-item">
+          <div class="force-sym">P</div>
+          <div class="force-desc">
+            <strong>Presión del Fluido (P_fluido)</strong>
+            <span>Resistencia hidrostática del líquido bombeado. Fuerza opuesta al movimiento del pistón.</span>
+          </div>
+        </div>
+      </div>
+      <div style="background:var(--panel); border:1px solid var(--border); padding:12px 16px; font-family:'Share Tech Mono',monospace; font-size:12px; color:var(--green);">
+        ΣF_y = 0 → N = W + F_pistón - F_motor<br>
+        ΣM_pivote = 0 → F₁·d₁ = F₂·d₂
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     SLIDE 5: TRANSFORMACIÓN DE ENERGÍA
+════════════════════════════════════════ -->
+<div class="slide" id="s5">
+  <div class="slide-header">
+    <span class="slide-tag">Termodinámica</span>
+    <span class="slide-num">06 / 08</span>
+  </div>
+  <div class="slide-body">
+    <div style="padding:20px 36px 10px;">
+      <div class="section-title">TRANSFORMACIÓN DE <span>ENERGÍA</span></div>
+      <div class="accent-line"></div>
+    </div>
+    <div style="padding:0 36px; display:flex; flex-direction:column; gap:20px;">
+      <div class="energy-flow">
+        <div class="energy-node">
+          <div class="en-icon">⚡</div>
+          <div class="en-label">ENTRADA</div>
+          <div class="en-name" style="color:var(--orange)">ELÉCTRICA</div>
+        </div>
+        <div class="energy-arrow">→</div>
+        <div class="energy-node">
+          <div class="en-icon">🔄</div>
+          <div class="en-label">MOTOR</div>
+          <div class="en-name" style="color:var(--amber)">ROTACIONAL</div>
+        </div>
+        <div class="energy-arrow">→</div>
+        <div class="energy-node">
+          <div class="en-icon">↕️</div>
+          <div class="en-label">BIELA</div>
+          <div class="en-name" style="color:var(--cyan)">LINEAL</div>
+        </div>
+        <div class="energy-arrow">→</div>
+        <div class="energy-node">
+          <div class="en-icon">💧</div>
+          <div class="en-label">SALIDA</div>
+          <div class="en-name" style="color:var(--green)">HIDRÁULICA</div>
+        </div>
+      </div>
+      <div class="loss-note">⚠ Pérdidas por fricción en cada etapa (~35% total estimado)</div>
+
+      <div class="efficiency-box">
+        <div class="eff-item">
+          <div class="eff-val">~85%</div>
+          <div class="eff-label">Eficiencia Motor</div>
+        </div>
+        <div class="eff-item">
+          <div class="eff-val">~80%</div>
+          <div class="eff-label">Efic. Mecánica</div>
+        </div>
+        <div class="eff-item">
+          <div class="eff-val">~65%</div>
+          <div class="eff-label">Efic. Global</div>
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+        <div class="calc-block">
+          <div class="calc-title">🔋 Energía Cinética Rotacional</div>
+          <div class="calc-formula">Ec_rot = ½ · I · ω²</div>
+          <div class="calc-step">I = ½·m·r² (disco sólido)<br>I = ½ × 0.05 × 0.03² = 2.25×10⁻⁵ kg·m²<br>Ec = ½ × 2.25×10⁻⁵ × 6.28²</div>
+          <div class="calc-result">→ Ec_rot ≈ 4.44×10⁻⁴ J</div>
+        </div>
+        <div class="calc-block">
+          <div class="calc-title">⬆️ Energía Potencial del Fluido</div>
+          <div class="calc-formula">Ep = m · g · h</div>
+          <div class="calc-step">m = ρ·V = 1000 × 5×10⁻⁵ = 0.05 kg<br>Ep = 0.05 × 9.8 × 0.25</div>
+          <div class="calc-result">→ Ep = 0.1225 J por ciclo</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     SLIDE 6: COMPONENTES
+════════════════════════════════════════ -->
+<div class="slide" id="s6">
+  <div class="slide-header">
+    <span class="slide-tag">Anatomía</span>
+    <span class="slide-num">07 / 08</span>
+  </div>
+  <div class="slide-body">
+    <div style="padding:20px 36px 8px;">
+      <div class="section-title">COMPONENTES <span>DEL MODELO</span></div>
+      <div class="accent-line"></div>
+    </div>
+    <div class="components-grid" style="padding:0 36px 16px;">
+      <div class="comp-card">
+        <div class="comp-icon">🪵</div>
+        <div class="comp-name">Base MDF</div>
+        <div class="comp-func">Soporte estructural rígido. Distribuye el peso y ancla todos los componentes.</div>
+        <div class="comp-tag">ESTRUCTURA</div>
+      </div>
+      <div class="comp-card">
+        <div class="comp-icon">⚖️</div>
+        <div class="comp-name">Balancín</div>
+        <div class="comp-func">Brazo oscilante (palanca). Transforma y transmite el movimiento del motor al pistón.</div>
+        <div class="comp-tag">PALANCA CLASE 1</div>
+      </div>
+      <div class="comp-card">
+        <div class="comp-icon">🔩</div>
+        <div class="comp-name">Biela-Manivela</div>
+        <div class="comp-func">Convierte la rotación continua del motor en movimiento lineal alternativo.</div>
+        <div class="comp-tag">CONV. MOVIMIENTO</div>
+      </div>
+      <div class="comp-card">
+        <div class="comp-icon">⚡</div>
+        <div class="comp-name">Motor DC</div>
+        <div class="comp-func">Fuente de energía mecánica. Convierte energía eléctrica en rotación continua.</div>
+        <div class="comp-tag">ACTUADOR</div>
+      </div>
+      <div class="comp-card">
+        <div class="comp-icon">💧</div>
+        <div class="comp-name">Bomba Mini</div>
+        <div class="comp-func">Genera la succión del fluido. Incluye válvula check que impide el retroceso.</div>
+        <div class="comp-tag">HIDRÁULICA</div>
+      </div>
+      <div class="comp-card">
+        <div class="comp-icon">🔵</div>
+        <div class="comp-name">Depósito</div>
+        <div class="comp-func">Simula el yacimiento petrolero. Contiene el fluido a bombear (agua teñida).</div>
+        <div class="comp-tag">RESERVORIO</div>
+      </div>
+      <div class="comp-card">
+        <div class="comp-icon">〰️</div>
+        <div class="comp-name">Mangueras</div>
+        <div class="comp-func">Transportan el fluido entre la bomba y el depósito. Circuito cerrado.</div>
+        <div class="comp-tag">TRANSPORTE</div>
+      </div>
+      <div class="comp-card">
+        <div class="comp-icon">🔌</div>
+        <div class="comp-name">Interruptor</div>
+        <div class="comp-func">Controla el encendido del motor DC. Permite arrancar y parar el sistema.</div>
+        <div class="comp-tag">CONTROL</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     SLIDE 7: CONCLUSIÓN
+════════════════════════════════════════ -->
+<div class="slide" id="s7">
+  <div class="slide-header">
+    <span class="slide-tag">Conclusión</span>
+    <span class="slide-num">08 / 08</span>
+  </div>
+  <div class="slide-body">
+    <div class="concl-bg"></div>
+    <div class="concl-content">
+      <div class="concl-quote">
+        Esta bomba demuestra la <em>Mecánica de Fluidos</em> y el <em>Principio de Palancas</em> trabajando juntos para transformar energía mecánica en el bombeo de un fluido
+      </div>
+      <div class="concl-tags">
+        <span class="ctag hi">Palanca Clase 1</span>
+        <span class="ctag">F₁·d₁ = F₂·d₂</span>
+        <span class="ctag hi">Mecánica de Fluidos</span>
+        <span class="ctag">ΔP = ρgh</span>
+        <span class="ctag hi">Bernoulli</span>
+        <span class="ctag">Q ≈ 3.56 L/min</span>
+      </div>
+      <div style="background:var(--panel); border:1px solid var(--border); padding:16px 24px; font-family:'Share Tech Mono',monospace; font-size:13px; color:var(--muted); line-height:1.9; text-align:left; border-left:3px solid var(--orange); margin-bottom:20px;">
+        <span style="color:var(--orange)">●</span> Balancín (palanca Clase 1) → F₁·d₁ = F₂·d₂ → transmite y amplifica fuerza<br>
+        <span style="color:var(--cyan)">●</span> Pistón sube → presión negativa → fluido asciende (ΔP = ρgh)<br>
+        <span style="color:var(--amber)">●</span> Válvula check → evita retroceso del fluido bombeado<br>
+        <span style="color:var(--green)">●</span> Ecuación de Bernoulli → explica el flujo continuo del líquido
+      </div>
+      <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+        <div style="background:var(--panel); border:1px solid var(--border); padding:8px 16px; text-align:center; border-top:2px solid var(--orange);">
+          <div style="font-family:'Bebas Neue',sans-serif; font-size:14px; color:var(--text);">Jhonatan Rincón</div>
+          <div style="font-family:'Share Tech Mono',monospace; font-size:10px; color:var(--orange);">02250131022</div>
+        </div>
+        <div style="background:var(--panel); border:1px solid var(--border); padding:8px 16px; text-align:center; border-top:2px solid var(--cyan);">
+          <div style="font-family:'Bebas Neue',sans-serif; font-size:14px; color:var(--text);">Juan Carlos Arévalo</div>
+          <div style="font-family:'Share Tech Mono',monospace; font-size:10px; color:var(--cyan);">02250131009</div>
+        </div>
+        <div style="background:var(--panel); border:1px solid var(--border); padding:8px 16px; text-align:center; border-top:2px solid var(--amber);">
+          <div style="font-family:'Bebas Neue',sans-serif; font-size:14px; color:var(--text);">Cristian Julián Álvarez</div>
+          <div style="font-family:'Share Tech Mono',monospace; font-size:10px; color:var(--amber);">02250131013</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     NAVIGATION
+════════════════════════════════════════ -->
+<nav class="nav">
+  <button class="nav-btn" id="prevBtn" onclick="changeSlide(-1)" disabled>◀ ANTERIOR</button>
+  <div style="display:flex; flex-direction:column; align-items:center; gap:6px;">
+    <div class="nav-dots" id="dots"></div>
+    <div class="nav-title" id="slideTitle">PORTADA</div>
+  </div>
+  <button class="nav-btn" id="nextBtn" onclick="changeSlide(1)">SIGUIENTE ▶</button>
+</nav>
+
+<script>
+const slides = document.querySelectorAll('.slide');
+const titles = [
+  'PORTADA','¿QUÉ ES LA BOMBA?','PRINCIPIOS DE FÍSICA',
+  'CÁLCULOS MATEMÁTICOS','DIAGRAMA CUERPO LIBRE',
+  'TRANSFORMACIÓN DE ENERGÍA','COMPONENTES DEL MODELO','CONCLUSIÓN'
+];
+let current = 0;
+
+// Create dots
+const dotsContainer = document.getElementById('dots');
+slides.forEach((_, i) => {
+  const d = document.createElement('div');
+  d.className = 'dot' + (i===0?' active':'');
+  d.onclick = () => goTo(i);
+  dotsContainer.appendChild(d);
+});
+
+function goTo(n) {
+  slides[current].classList.remove('active');
+  dotsContainer.children[current].classList.remove('active');
+  current = n;
+  slides[current].classList.add('active');
+  dotsContainer.children[current].classList.add('active');
+  document.getElementById('slideTitle').textContent = titles[current];
+  document.getElementById('prevBtn').disabled = current === 0;
+  document.getElementById('nextBtn').disabled = current === slides.length - 1;
+}
+
+function changeSlide(dir) { goTo(current + dir); }
+
+// Keyboard navigation
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') changeSlide(1);
+  if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   changeSlide(-1);
+});
+</script>
+</body>
+</html>
